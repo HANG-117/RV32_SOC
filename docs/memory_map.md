@@ -4,13 +4,17 @@
 
 | 区域 | 起始地址 | 大小 | 取指 | 数据访问 |
 |---|---|---|---|---|
+| IO 窗口 | `0x0000_0000` | 512 MB | 否 | 是 |
 | CLINT | `0x0200_0000` | 64 KB | 否 | 是 |
 | UART | `0x1000_0000` | 4 KB | 否 | 是 |
 | SIMCTRL | `0x1000_1000` | 4 KB | 否 | 是 |
 | RAM | `0x8000_0000` | 256 MB | 是 | 是 |
 
 - 复位 PC：`0x8000_0000`
-- 访问未映射的地址时，总线返回 `err=1`。取指时应该产生 instruction access fault，访存时应该产生 load/store access fault（核心迁移后实现）。
+- **IO 窗口不是外设**，只是 AXI 互联的一条译码表项：`0x0000_0000` / 512 MB 整段路由到 `axi2bus`，再由后面的 `bus_decoder` 分给 CLINT / UART / SIMCTRL。窗口内没有外设的地址由 `bus_decoder` 报 `err`（SLVERR）。
+- 落在 IO 窗口和 RAM 之外的地址由互联的默认从设备回 DECERR。
+- 两种错误都会让总线返回 `err=1`：取指产生 instruction access fault，访存产生 load/store access fault，`mtval` 是出错地址。
+- 只有 RAM 区间会被 ICache / DCache 缓存，IO 窗口一律旁路，见 [Cache](cache.md)。
 
 ## CLINT
 

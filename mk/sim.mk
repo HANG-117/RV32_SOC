@@ -8,6 +8,7 @@ SIM_TOP     := sim_top
 
 # 包必须最先编译
 RTL_PKGS    := $(RTL_DIR)/pkg/bus_pkg.sv \
+               $(RTL_DIR)/pkg/axi_pkg.sv \
                $(RTL_DIR)/pkg/soc_pkg.sv \
                $(RTL_DIR)/pkg/cpu_csr_pkg.sv \
                $(RTL_DIR)/pkg/cpu_if_pkg.sv \
@@ -17,6 +18,7 @@ RTL_PKGS    := $(RTL_DIR)/pkg/bus_pkg.sv \
 RTL_HDRS    := $(wildcard $(RTL_DIR)/pkg/*.svh)
 RTL_SRCS    := $(RTL_PKGS) \
                $(sort $(wildcard $(RTL_DIR)/core/*.sv)) \
+               $(sort $(wildcard $(RTL_DIR)/cache/*.sv)) \
                $(sort $(wildcard $(RTL_DIR)/bus/*.sv)) \
                $(sort $(wildcard $(RTL_DIR)/periph/*.sv))
 TB_SRCS     := $(sort $(wildcard $(SIM_DIR)/tb/*.sv))
@@ -71,4 +73,7 @@ SIM_ARGS += +commit_log
 endif
 ifeq ($(WAVE),1)
 SIM_ARGS += +trace=$(BUILD_DIR)/wave/$(TEST).vcd
+endif
+ifeq ($(NO_CACHE),1)
+SIM_ARGS += +no_cache
 endif

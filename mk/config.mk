@@ -38,3 +38,4 @@ MEM_LATENCY_RAND ?= 0
 COMMIT_LOG       ?= 0
 WAVE             ?= 0
 TRACE            ?= 0
+NO_CACHE         ?= 0

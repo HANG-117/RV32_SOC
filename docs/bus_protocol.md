@@ -37,9 +37,9 @@ sequenceDiagram
     M-->>S: rsp_ready=1（握手）
 ```
 
-## 对应到 AXI4
+## 对应到 AXI4-Lite
 
-| 本协议 | AXI4 |
+| 本协议 | AXI4-Lite |
 |---|---|
 | req（we=0） | AR 通道 |
 | req（we=1） | AW + W 通道 |
@@ -47,10 +47,32 @@ sequenceDiagram
 | rsp（写） | B 通道 |
 | `err` | `RRESP/BRESP = SLVERR/DECERR` |
 
-以后新增 `rtl/bus/bus2axi.sv`，在 `rv32_core` 和互联之间做转换。核心只依赖本协议，所以不用修改。
-加 cache 时，cache 也放在这两条总线和 AXI 之间。
+核心只依赖本协议，不感知 AXI。两条总线先各自接一个 cache，cache 的存储侧才是 AXI4-Lite 主设备：
+
+```text
+core.ibus ──bus_pkg──> icache ──AXI4-Lite──> xbar.m[0]
+core.dbus ──bus_pkg──> dcache ──AXI4-Lite──> xbar.m[1]
+```
+
+AXI 侧的通道定义、互联和从设备见 [AXI4-Lite 总线](axi_lite.md)，cache 的组织与时序见 [Cache](cache.md)。
 
 ## 当前互联
 
-- `bus_decoder`：1 个 master 接 N 个 slave，同一时刻只允许一笔未完成的传输。以后核心需要多笔 outstanding 时再升级。
-- 仿真内存 `sim_mem_port` 的延迟由 `+mem_latency=N`（固定）或 `+mem_latency_rand=N`（随机，范围 [0, N]）控制，用来覆盖核心的 stall 路径。
+```text
+                    ┌──────────── axi_lite_xbar (2 主 2 从) ────────────┐
+icache ── m[0] ────>│ s[0] RAM  0x8000_0000 / 256 MB → axi_lite_ram     │
+dcache ── m[1] ────>│ s[1] IO   0x0000_0000 / 512 MB → axi2bus          │
+                    │ 其余地址 → 内建默认从设备，回 DECERR              │
+                    └───────────────────────────────────────────────────┘
+                                          │ axi2bus（AXI4-Lite 从 → bus_pkg 主）
+                                          ▼
+                                     bus_decoder
+                                          ├── clint     0x0200_0000
+                                          ├── sim_uart  0x1000_0000
+                                          └── sim_ctrl  0x1000_1000
+```
+
+- `axi_lite_xbar`：2 主 2 从，读写通道各自轮询仲裁，每个从设备同时只服务一笔读和一笔写。
+- `bus_decoder`：1 个 master 接 N 个 slave，同一时刻只允许一笔未完成的传输。现在挂在外设窗口后面，外设本身不需要 AXI 接口。
+- 仿真内存 `axi_lite_ram` 的延迟由 `+mem_latency=N`（固定）或 `+mem_latency_rand=N`（随机，范围 [0, N]）控制，用来覆盖核心和 cache 的 stall 路径。
+- `make run TEST=xxx NO_CACHE=1` 让两个 cache 全部走单拍旁路，等价于改造前的直连内存，用于对比和排错。

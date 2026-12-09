@@ -40,6 +40,7 @@ help:
 	@echo "    MAX_CYCLES=N                    最大仿真周期（默认 $(MAX_CYCLES)）"
 	@echo "    MEM_LATENCY=N                   内存固定延迟"
 	@echo "    MEM_LATENCY_RAND=N              内存随机延迟 [0, N]"
+	@echo "    NO_CACHE=1                      旁路 ICache / DCache（对比 Cache 收益）"
 	@echo "    COMMIT_LOG=1                    打印每条提交指令"
 	@echo "    WAVE=1                          输出波形到 build/wave/<TEST>.vcd（需 TRACE=1 编译）"
 	@echo ""
