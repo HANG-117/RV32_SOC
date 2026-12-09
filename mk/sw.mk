@@ -22,8 +22,16 @@ PROGRAMS     := $(basename $(notdir $(PROGRAM_SRCS)))
 CSR_SRCS     := $(sort $(wildcard $(TESTS_DIR)/directed/csr/*.S))
 CSR_TESTS    := $(basename $(notdir $(CSR_SRCS)))
 
-ALL_TESTS    := $(CSR_TESTS) $(PROGRAMS)
+OS_TESTS     := rtthread_smoke rtthread_coremark
+ALL_TESTS    := $(CSR_TESTS) $(PROGRAMS) coremark $(OS_TESTS)
 ALL_ELFS     := $(addprefix $(SW_OUT_DIR)/,$(addsuffix .elf,$(ALL_TESTS)))
+
+COREMARK_ITERATIONS ?= 10
+COREMARK_DIR        := $(TESTS_DIR)/bench/coremark
+COREMARK_SRCS       := $(addprefix $(COREMARK_DIR)/,core_list_join.c core_main.c core_matrix.c core_state.c core_util.c core_portme.c)
+COREMARK_CFLAGS     := $(filter-out -Wall -Wextra,$(RV_CFLAGS)) -w -I$(COREMARK_DIR) \
+                       -DTOTAL_DATA_SIZE=2000 -DVALIDATION_RUN=1 \
+                       -DCOREMARK_ITERATIONS=$(COREMARK_ITERATIONS)
 
 .PHONY: sw sw-list
 
@@ -40,4 +48,9 @@ $(SW_OUT_DIR)/%.elf: $(TESTS_DIR)/programs/%.c $(COMMON_SRCS) $(COMMON_HDRS) $(L
 $(SW_OUT_DIR)/%.elf: $(TESTS_DIR)/directed/csr/%.S $(COMMON_HDRS) $(LINK_SCRIPT)
 	@mkdir -p $(dir $@)
 	$(RV_CC) $(RV_CFLAGS) $< -T$(LINK_SCRIPT) -Wl,--no-warn-rwx-segments -o $@
+	$(RV_OBJDUMP) -d $@ > $(@:.elf=.dump)
+
+$(SW_OUT_DIR)/coremark.elf: $(COREMARK_SRCS) $(wildcard $(COREMARK_DIR)/*.h) $(COMMON_SRCS) $(COMMON_HDRS) $(LINK_SCRIPT)
+	@mkdir -p $(dir $@)
+	$(RV_CC) $(COREMARK_CFLAGS) $(COMMON_SRCS) $(COREMARK_SRCS) $(RV_LDFLAGS) -o $@
 	$(RV_OBJDUMP) -d $@ > $(@:.elf=.dump)

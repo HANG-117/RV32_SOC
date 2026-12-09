@@ -25,10 +25,15 @@ SECTIONS
         *(.data .data.* .sdata .sdata.*)
     } > RAM
 
-    .bss (NOLOAD) : ALIGN(4) {
+    .bss (NOLOAD) : ALIGN(8) {
         __bss_start = .;
         *(.sbss .sbss.* .bss .bss.* COMMON)
-        . = ALIGN(4);
+        . = ALIGN(8);
+        /* 供 Spike libfesvr 静默识别，程序不读写 */
+        tohost = .;
+        . += 8;
+        fromhost = .;
+        . += 8;
         __bss_end = .;
     } > RAM
 

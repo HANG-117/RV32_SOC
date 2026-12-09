@@ -13,15 +13,26 @@ RV_CC        := $(RISCV_PREFIX)gcc
 RV_OBJDUMP   := $(RISCV_PREFIX)objdump
 RV_OBJCOPY   := $(RISCV_PREFIX)objcopy
 
-# Spike（差分测试，迁移第 2 步接入）
+# Spike 差分测试库（自动检测 Homebrew 或 /usr/local）
+ifneq ($(wildcard /opt/homebrew/include/riscv/sim.h),)
 SPIKE_PREFIX ?= /opt/homebrew
+else
+SPIKE_PREFIX ?= /usr/local
+endif
+
+ifneq ($(wildcard $(SPIKE_PREFIX)/include/riscv/sim.h),)
+ENABLE_SPIKE ?= 1
+else
+ENABLE_SPIKE ?= 0
+endif
 
 # ------------------------------------------------------------------ ISA
 RV_ARCH := rv32im_zicsr
 RV_ABI  := ilp32
 
 # ------------------------------------------------------------------ 运行参数
-MAX_CYCLES       ?= 10000000
+DIFFTEST         ?= $(ENABLE_SPIKE)
+MAX_CYCLES       ?= 30000000
 MEM_LATENCY      ?= 0
 MEM_LATENCY_RAND ?= 0
 COMMIT_LOG       ?= 0

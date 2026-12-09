@@ -29,6 +29,14 @@ uint8_t* mem_ptr(uint32_t addr) {
     return mem_in_range(addr) ? g_ram + (addr - RAM_BASE) : nullptr;
 }
 
+uint32_t mem_read_word(uint32_t addr) {
+    uint8_t* p = mem_ptr(addr & ~3u);
+    if (!p) return 0;
+    uint32_t v;
+    std::memcpy(&v, p, 4);
+    return v;
+}
+
 // ---------------------------------------------------------------- ELF32 加载
 namespace {
 #pragma pack(push, 1)

@@ -13,6 +13,7 @@
 include mk/config.mk
 include mk/sim.mk
 include mk/sw.mk
+include mk/rtos.mk
 include mk/test.mk
 
 .PHONY: help clean
@@ -29,10 +30,13 @@ help:
 	@echo "    make sw-list                    列出可运行的程序"
 	@echo ""
 	@echo "  运行"
-	@echo "    make run TEST=smoke_00_hello    运行一个程序"
-	@echo "    make test                       运行全部回归测试"
+	@echo "    make run TEST=smoke_00_hello    运行一个程序（默认开启 Spike 差分）"
+	@echo "    make test                       运行全部回归测试（CSR + C + CoreMark + RT-Thread）"
+	@echo "    make rtos-shell                 启动交互式 RT-Thread MSH 终端"
+	@echo "    make unit                       运行模块级 SystemVerilog 单测"
 	@echo ""
 	@echo "  常用参数"
+	@echo "    DIFFTEST=0|1                    开关 Spike 差分测试（默认 $(DIFFTEST)）"
 	@echo "    MAX_CYCLES=N                    最大仿真周期（默认 $(MAX_CYCLES)）"
 	@echo "    MEM_LATENCY=N                   内存固定延迟"
 	@echo "    MEM_LATENCY_RAND=N              内存随机延迟 [0, N]"
