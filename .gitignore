@@ -1,0 +1,27 @@
+# 构建产物（全部输出到 build/）
+build/
+obj_dir/
+
+# 波形与日志
+*.vcd
+*.fst
+*.log
+
+# 软件中间产物
+*.o
+*.elf
+*.bin
+*.hex
+*.dump
+*.map
+
+# 第三方测试源码（通过脚本导入）
+third_party/
+
+# Python / 编辑器 / 系统
+__pycache__/
+*.pyc
+*.swp
+.DS_Store
+.vscode/
+.idea/
