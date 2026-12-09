@@ -3,8 +3,8 @@
 RV32IM_Zicsr 六级流水线 CPU 的纯软件仿真项目（Verilator + Spike 差分测试）。
 核心通过 valid/ready 取指总线和数据总线访问 SoC，以后可以直接加 AXI 桥。
 
-> 当前状态：**项目框架**。仿真 SoC（总线、内存、CLINT、UART、仿真控制）和构建流程已经可用，
-> 核心 `rtl/core/rv32_core.sv` 还是占位实现，迁移计划见 [docs/roadmap.md](docs/roadmap.md)。
+> 当前状态：六级流水线核心（RV32IM_Zicsr + 分支预测）已迁入并完成 `ibus` / `dbus` valid/ready 总线握手改造，
+> 28 项裸机 C 程序与 CSR/CLINT 定向测试在固定与随机总线延迟下全部通过。后续进度见 [docs/roadmap.md](docs/roadmap.md)。
 
 ## 依赖
 

@@ -10,11 +10,9 @@ run: $(SIM_BIN) $(SW_OUT_DIR)/$(TEST).elf
 	@mkdir -p $(BUILD_DIR)/wave
 	$(SIM_BIN) +elf=$(SW_OUT_DIR)/$(TEST).elf $(SIM_ARGS)
 
-# TODO(迁移第 4 步)：由 scripts/regression 统一调度 isa / directed / programs / bench / os
-# 各套件，生成报告到 build/reports/。现在先顺序跑 tests/programs。
-test: $(SIM_BIN) $(PROGRAM_ELFS)
+test: $(SIM_BIN) $(ALL_ELFS)
 	@pass=0; fail=0; \
-	for t in $(PROGRAMS); do \
+	for t in $(ALL_TESTS); do \
 	    if $(SIM_BIN) +elf=$(SW_OUT_DIR)/$$t.elf $(SIM_ARGS) > $(SW_OUT_DIR)/$$t.log 2>&1; then \
 	        echo "  PASS  $$t"; pass=$$((pass+1)); \
 	    else \

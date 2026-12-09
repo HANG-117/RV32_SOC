@@ -3,10 +3,10 @@
 | 步骤 | 内容 | 验收 | 状态 |
 |---|---|---|---|
 | 0 | 项目框架：目录、构建系统、总线协议、仿真 SoC | `make lint`、`make sim`、`make sw` 通过 | ✅ |
-| 1 | 迁移核心 RTL：删除综合属性、SCRC16、DCache/ICache、调试 MMIO；先用 0 延迟适配层接到总线 | lint 无警告 | ⬜ |
-| 2 | 接入 Spike 差分测试（`sim/csrc/difftest.cpp`，比较 `commit_*` 信号） | `smoke_00_hello` 差分通过 | ⬜ |
-| 3 | `if_stage` / `mem_stage` 改成真正的 valid/ready 握手 | 全部测试在 0/1/3/随机延迟下通过 | ⬜ |
-| 4 | 迁移并重命名全部测试；回归脚本放到 `scripts/` | isa + csr + programs 全部通过 | ⬜ |
+| 1 | 迁移核心 RTL：删除综合属性、SCRC16、DCache/ICache、调试 MMIO | `make lint` 0 警告 | ✅ |
+| 2 | `if_stage` / `mem_stage` 改为真正的 valid/ready 总线握手 | 全部测试在 0/1/3/随机延迟下通过 | ✅ |
+| 3 | 迁移并重命名裸机 C 测试（19 项）与 CSR/CLINT 定向测试（9 项） | `make test` 28/28 通过 | ✅ |
+| 4 | 接入 Spike 差分测试（`sim/csrc/difftest.cpp`）与 riscv-tests 导入脚本 | `rv32ui` / `rv32um` + 差分测试通过 | ⬜ |
 | 5 | 迁移 RT-Thread Nano、CoreMark | RT-Thread 启动，CoreMark 输出分数 | ⬜ |
 | 6 | 完善文档、AGENTS.md | 文档中的命令都能直接运行 | ⬜ |
 
@@ -39,8 +39,8 @@
 | `tests/src/linkedlist.c` | `tests/programs/algo_05_linkedlist.c` |
 | `tests/src/graph.c` | `tests/programs/algo_06_graph.c` |
 | `tests/src/ringbuf.c` | `tests/programs/algo_07_ringbuf.c` |
-| `tests/src/scrc16.c` | `tests/programs/algo_08_crc16.c`（改成纯软件实现） |
-| `tests/src/main.c` | 迁移时确认用途 |
+| `tests/src/scrc16.c` | `tests/programs/algo_08_crc16.c`（纯软件实现） |
+| `tests/src/main.c` | `tests/programs/ctrl_03_trap_ecall.c` |
 | `csr_test/tests/t01..t09_*.S` | `tests/directed/csr/csr_01..csr_09_*.S` |
 | `regression/suites/coremark_port` | `tests/bench/coremark/` |
 | `mycpu_rtthread_nano/` | `sw/rtthread_nano/` |
